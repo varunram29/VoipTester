@@ -1,5 +1,8 @@
 pluginManagement {
     repositories {
+        maven {
+            url = uri("https://linphone.org/maven_repository")
+        }
         google {
             content {
                 includeGroupByRegex("com\\.android.*")
@@ -17,6 +20,9 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        maven {
+            url = uri("https://linphone.org/maven_repository")
+        }
         google()
         mavenCentral()
     }
