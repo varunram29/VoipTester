@@ -30,6 +30,13 @@ class OutGoingCallActivity : AppCompatActivity(), LinphoneListener {
         }
 
         LinphoneManager.setListener(this)
+        val call = LinphoneManager.getCall()
+        val address = call?.remoteAddress
+        val username = address?.username
+        val displayName = address?.displayName
+        val domain = address?.domain
+
+        binding.userTextview.text = username
 
         binding.callEndImageview.setOnClickListener {
             LinphoneManager.endCall()

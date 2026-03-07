@@ -28,6 +28,13 @@ class CallActivity : AppCompatActivity(), LinphoneListener {
             insets
         }
         LinphoneManager.setListener(this)
+        val call = LinphoneManager.getCall()
+        val address = call?.remoteAddress
+        val username = address?.username
+        val displayName = address?.displayName
+        val domain = address?.domain
+
+        binding.userTextview.text = username
     }
 
 

@@ -27,6 +27,10 @@ object LinphoneManager {
         linphoneListener = listener
     }
 
+    fun getCall(): Call? {
+        return call
+    }
+
     fun setConfig(
         activity: HomeActivity,
         applicationContext: Context,

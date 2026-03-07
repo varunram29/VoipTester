@@ -37,6 +37,14 @@ class IncomingCallActivity : AppCompatActivity(), LinphoneListener {
         binding.callEndImageview.setOnClickListener {
             LinphoneManager.endCall()
         }
+
+        val call = LinphoneManager.getCall()
+        val address = call?.remoteAddress
+        val username = address?.username
+        val displayName = address?.displayName
+        val domain = address?.domain
+
+        binding.userTextview.text = username
     }
 
     override fun onCallStateChanged(core: Core, call: Call) {
