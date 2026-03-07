@@ -1,17 +1,27 @@
 package com.hawks.voip_tester
 
 import android.content.Context
+import com.hawks.voip_tester.helpers.SharedPreference
+import org.linphone.core.Account
 import org.linphone.core.Call
 import org.linphone.core.Core
 import org.linphone.core.CoreListenerStub
 import org.linphone.core.Factory
+import org.linphone.core.RegistrationState
 
-class LinphoneManager(val applicationContext: Context) {
+object LinphoneManager {
 
     private var core: Core? = null
     private var call: Call? = null
+    private var sharedPreference: SharedPreference? = null
 
-    fun setConfig(onCallReceived: (call: Call) -> Unit) {
+    fun setConfig(applicationContext: Context, isRegistered: (status: Boolean) -> Unit) {
+        sharedPreference = SharedPreference(applicationContext, "varun")
+        val serverName =
+            sharedPreference!!.getDataString(SharedPreference.SERVER_NAME) ?: return
+        val username = sharedPreference!!.getDataString(SharedPreference.USERNAME) ?: return
+        val password = sharedPreference!!.getDataString(SharedPreference.PASSWORD) ?: return
+
         val factory = Factory.instance()
         factory.setDebugMode(true, "Linphone")
 
@@ -19,22 +29,22 @@ class LinphoneManager(val applicationContext: Context) {
         core?.start()
 
         val authInfo = Factory.instance().createAuthInfo(
-            "varun179",   // username
+            username,   // username
             null,
-            "Varun@1234",
+            password,
             null,
             null,
-            "sip.linphone.org"
+            serverName
         )
 
         core?.addAuthInfo(authInfo)
 
         val params = core!!.createAccountParams()
 
-        val identity = Factory.instance().createAddress("sip:varun179@sip.linphone.org")
+        val identity = Factory.instance().createAddress("sip:$username@$serverName")
         params.identityAddress = identity
 
-        val address = Factory.instance().createAddress("sip:sip.linphone.org")
+        val address = Factory.instance().createAddress("sip:$serverName")
         params.serverAddress = address
         params.isRegisterEnabled = true
 
@@ -51,16 +61,25 @@ class LinphoneManager(val applicationContext: Context) {
                 message: String
             ) {
                 if (state == Call.State.IncomingReceived) {
-                    // show incoming call UI
-                    onCallReceived(call)
                     this@LinphoneManager.call = call
                 }
+            }
+
+            override fun onAccountRegistrationStateChanged(
+                core: Core,
+                account: Account,
+                state: RegistrationState?,
+                message: String
+            ) {
+                super.onAccountRegistrationStateChanged(core, account, state, message)
+                val registered = state == RegistrationState.Ok
+                isRegistered(registered)
             }
         })
     }
 
-    fun makeCall() {
-        val address = Factory.instance().createAddress("sip:varun0179@sip.linphone.org")
+    fun makeCall(user: String = "sip:varun0179@sip.linphone.org") {
+        val address = Factory.instance().createAddress(user)
         core?.inviteAddress(address!!)
     }
 
