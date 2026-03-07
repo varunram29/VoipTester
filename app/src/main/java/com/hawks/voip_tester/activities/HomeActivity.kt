@@ -1,5 +1,6 @@
 package com.hawks.voip_tester.activities
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -11,8 +12,11 @@ import com.hawks.voip_tester.LinphoneManager
 import com.hawks.voip_tester.R
 import com.hawks.voip_tester.databinding.ActivityHomeBinding
 import com.hawks.voip_tester.helpers.SharedPreference
+import com.hawks.voip_tester.listener.LinphoneListener
+import org.linphone.core.Call
+import org.linphone.core.Core
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : AppCompatActivity(), LinphoneListener {
     private val TAG: String = "varun ${this.javaClass.simpleName}"
     private lateinit var binding: ActivityHomeBinding
     private var sharedPreference: SharedPreference? = null
@@ -45,11 +49,15 @@ class HomeActivity : AppCompatActivity() {
                 sharedPreference!!.getDataString(SharedPreference.PASSWORD) ?: ""
             )
         }
+        binding.sipUserEdittext.setText(
+            sharedPreference!!.getDataString(SharedPreference.SIP_USER) ?: ""
+        )
 
 
-        LinphoneManager.setConfig(applicationContext) { status ->
+        LinphoneManager.setConfig(this, applicationContext) { status ->
             isRegistered = status
         }
+
 
         binding.configOkButton.setOnClickListener {
 
@@ -77,7 +85,7 @@ class HomeActivity : AppCompatActivity() {
                 binding.passwordEdittext.text.toString()
             )
 
-            LinphoneManager.setConfig(applicationContext) { status ->
+            LinphoneManager.setConfig(this, applicationContext) { status ->
                 isRegistered = status
             }
             binding.configCanceclButton.callOnClick()
@@ -91,6 +99,10 @@ class HomeActivity : AppCompatActivity() {
                 Toast.makeText(this, "username invalid", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            sharedPreference?.setDataString(
+                SharedPreference.SIP_USER,
+                binding.sipUserEdittext.text.toString()
+            )
             if (isRegistered) {
                 LinphoneManager.makeCall(binding.sipUserEdittext.text.toString())
             } else {
@@ -100,7 +112,44 @@ class HomeActivity : AppCompatActivity() {
 
     }
 
+    override fun onResume() {
+        super.onResume()
+        LinphoneManager.setListener(this)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+    }
+
+    override fun onCallStateChanged(core: Core, call: Call) {
+        when (call.state) {
+            Call.State.OutgoingInit -> {
+                startActivity(
+                    Intent(
+                        applicationContext,
+                        OutGoingCallActivity::class.java
+                    )
+                )
+            }
+            Call.State.IncomingReceived->{
+                val address = call.remoteAddress
+                val username = address?.username
+                val displayName = address?.displayName
+                val domain = address?.domain
+
+                startActivity(
+                    Intent(
+                        applicationContext,
+                        IncomingCallActivity::class.java
+                    )
+                )
+
+            }
+
+            else -> {
+
+            }
+
+        }
     }
 }

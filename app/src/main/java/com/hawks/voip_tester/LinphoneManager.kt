@@ -1,7 +1,13 @@
 package com.hawks.voip_tester
 
 import android.content.Context
+import android.content.Intent
+import android.util.Log
+import com.hawks.voip_tester.activities.CallActivity
+import com.hawks.voip_tester.activities.HomeActivity
+import com.hawks.voip_tester.activities.OutGoingCallActivity
 import com.hawks.voip_tester.helpers.SharedPreference
+import com.hawks.voip_tester.listener.LinphoneListener
 import org.linphone.core.Account
 import org.linphone.core.Call
 import org.linphone.core.Core
@@ -11,11 +17,21 @@ import org.linphone.core.RegistrationState
 
 object LinphoneManager {
 
+    private val TAG = "varun ${this.javaClass.simpleName}"
     private var core: Core? = null
     private var call: Call? = null
     private var sharedPreference: SharedPreference? = null
+    private var linphoneListener: LinphoneListener? = null
 
-    fun setConfig(applicationContext: Context, isRegistered: (status: Boolean) -> Unit) {
+    fun setListener(listener: LinphoneListener) {
+        linphoneListener = listener
+    }
+
+    fun setConfig(
+        activity: HomeActivity,
+        applicationContext: Context,
+        isRegistered: (status: Boolean) -> Unit
+    ) {
         sharedPreference = SharedPreference(applicationContext, "varun")
         val serverName =
             sharedPreference!!.getDataString(SharedPreference.SERVER_NAME) ?: return
@@ -60,8 +76,24 @@ object LinphoneManager {
                 state: Call.State,
                 message: String
             ) {
-                if (state == Call.State.IncomingReceived) {
-                    this@LinphoneManager.call = call
+                this@LinphoneManager.call = call
+                linphoneListener?.onCallStateChanged(core = core, call = call)
+
+
+                when (state) {
+
+                    Call.State.End -> {
+
+                    }
+
+                    Call.State.IncomingReceived -> {
+
+                    }
+
+                    else -> {
+
+                    }
+
                 }
             }
 
@@ -78,12 +110,18 @@ object LinphoneManager {
         })
     }
 
-    fun makeCall(user: String = "sip:varun0179@sip.linphone.org") {
-        val address = Factory.instance().createAddress(user)
+    fun makeCall(user: String = "varun0179") {
+        val serverName =
+            sharedPreference!!.getDataString(SharedPreference.SERVER_NAME) ?: "sip.linphone.org"
+        val address = Factory.instance().createAddress("sip:$user@$serverName")
         core?.inviteAddress(address!!)
     }
 
     fun endCall() {
         call?.terminate()
+    }
+
+    fun answerCall() {
+        call?.accept()
     }
 }

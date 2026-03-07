@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <application
+        android:name=".MyApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -15,6 +16,15 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.VoipTester">
+        <activity
+            android:name=".activities.IncomingCallActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat" />
+
+        <activity
+            android:name=".activities.OutGoingCallActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat" />
         <activity
             android:name=".activities.CallActivity"
             android:exported="false"

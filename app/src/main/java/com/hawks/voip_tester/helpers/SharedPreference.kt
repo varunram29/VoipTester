@@ -14,6 +14,7 @@ class SharedPreference(context: Context, name: String = "varun") {
         const val SERVER_NAME = "server_name"
         const val USERNAME = "username"
         const val PASSWORD = "password"
+        const val SIP_USER = "sip_user"
 
     }
 
