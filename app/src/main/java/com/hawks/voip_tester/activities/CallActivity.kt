@@ -35,6 +35,10 @@ class CallActivity : AppCompatActivity(), LinphoneListener {
         val domain = address?.domain
 
         binding.userTextview.text = username
+
+        binding.callEndImageview.setOnClickListener {
+            LinphoneManager.endCall()
+        }
     }
 
 

@@ -37,7 +37,12 @@ class HomeActivity : AppCompatActivity(), LinphoneListener {
 
         binding.configLayout.visibility = View.GONE
         binding.configSetupLayout.setOnClickListener {
-            binding.configLayout.visibility = View.VISIBLE
+            val visibility = binding.configLayout.visibility
+            if (visibility == View.GONE) {
+                binding.configLayout.visibility = View.VISIBLE
+            } else if (visibility == View.VISIBLE) {
+                binding.configLayout.visibility = View.GONE
+            }
 
             binding.serverNameEdittext.setText(
                 sharedPreference!!.getDataString(SharedPreference.SERVER_NAME) ?: "sip.linphone.org"
@@ -54,9 +59,7 @@ class HomeActivity : AppCompatActivity(), LinphoneListener {
         )
 
 
-        LinphoneManager.setConfig(this, applicationContext) { status ->
-            isRegistered = status
-        }
+        updateConfig()
 
 
         binding.configOkButton.setOnClickListener {
@@ -85,9 +88,7 @@ class HomeActivity : AppCompatActivity(), LinphoneListener {
                 binding.passwordEdittext.text.toString()
             )
 
-            LinphoneManager.setConfig(this, applicationContext) { status ->
-                isRegistered = status
-            }
+            updateConfig()
             binding.configCanceclButton.callOnClick()
         }
         binding.configCanceclButton.setOnClickListener {
@@ -106,10 +107,22 @@ class HomeActivity : AppCompatActivity(), LinphoneListener {
             if (isRegistered) {
                 LinphoneManager.makeCall(binding.sipUserEdittext.text.toString())
             } else {
+                binding.configLayout.visibility = View.VISIBLE
                 Toast.makeText(this, "please register first", Toast.LENGTH_SHORT).show()
             }
         }
 
+    }
+
+    private fun updateConfig() {
+        LinphoneManager.setConfig(applicationContext) { core, status ->
+            isRegistered = status
+            if (isRegistered) {
+                val user = sharedPreference!!.getDataString(SharedPreference.USERNAME) ?: ""
+                binding.userTextview.text = "user: $user"
+
+            }
+        }
     }
 
     override fun onResume() {
@@ -131,7 +144,8 @@ class HomeActivity : AppCompatActivity(), LinphoneListener {
                     )
                 )
             }
-            Call.State.IncomingReceived->{
+
+            Call.State.IncomingReceived -> {
                 val address = call.remoteAddress
                 val username = address?.username
                 val displayName = address?.displayName

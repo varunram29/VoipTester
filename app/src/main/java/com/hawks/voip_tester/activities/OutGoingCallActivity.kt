@@ -40,13 +40,13 @@ class OutGoingCallActivity : AppCompatActivity(), LinphoneListener {
 
         binding.callEndImageview.setOnClickListener {
             LinphoneManager.endCall()
-            finish()
         }
 
     }
 
     override fun onCallStateChanged(core: Core, call: Call) {
 
+        binding.statusTextview.text = call.state.name
         when (call.state) {
 
             Call.State.Connected -> {

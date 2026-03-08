@@ -32,9 +32,8 @@ object LinphoneManager {
     }
 
     fun setConfig(
-        activity: HomeActivity,
         applicationContext: Context,
-        isRegistered: (status: Boolean) -> Unit
+        isRegistered: (core: Core, status: Boolean) -> Unit
     ) {
         sharedPreference = SharedPreference(applicationContext, "varun")
         val serverName =
@@ -109,7 +108,7 @@ object LinphoneManager {
             ) {
                 super.onAccountRegistrationStateChanged(core, account, state, message)
                 val registered = state == RegistrationState.Ok
-                isRegistered(registered)
+                isRegistered(core, registered)
             }
         })
     }
